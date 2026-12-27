@@ -14,24 +14,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install FFmpeg and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-
-      - name: Install video dependencies
+      - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests edge-tts
+          pip install pillow edge-tts
 
       - name: Render Hindi vertical reel
-        env:
-          PEXELS_API_KEY: ${{ secrets.MPT_PEXELS_API_KEY }}
         run: python scripts/create_aryan_jarvis_reel.py
 
       - name: Upload finished MP4
