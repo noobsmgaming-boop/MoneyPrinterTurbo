@@ -1,0 +1,43 @@
+name: Create Aryan and JARVIS Hindi Reel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install video dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests edge-tts
+
+      - name: Render Hindi vertical reel
+        env:
+          PEXELS_API_KEY: ${{ secrets.MPT_PEXELS_API_KEY }}
+        run: python scripts/create_aryan_jarvis_reel.py
+
+      - name: Upload finished MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: aryan-jarvis-hindi-reel
+          path: output/aryan_jarvis_ai_friend_reel.mp4
+          if-no-files-found: error
+          retention-days: 7
